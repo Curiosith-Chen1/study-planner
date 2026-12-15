@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="学习规划">
+<meta name="theme-color" content="#f5f6f8">
+<title>每日学习规划</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --line:#e6e9ee; --text:#2c3e50; --muted:#8a94a0;
+    --primary:#4f7c9b; --primary-soft:#eaf1f6; --green:#4f8a6b; --green-soft:#e9f3ee;
+    --amber:#b0803f; --amber-soft:#f5efe3; --red:#c0544f; --red-soft:#f5eceb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.5;padding-bottom:calc(64px + env(safe-area-inset-bottom));font-size:15px;
+  }
+  .top{padding:calc(18px + env(safe-area-inset-top)) 18px 6px;}
+  .date{font-size:13px;color:var(--muted);}
+  .status{margin-top:4px;font-size:20px;font-weight:600;letter-spacing:.3px;}
+  .wrap{padding:0 16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .hero{display:flex;align-items:center;justify-content:space-between;}
+  .hero .label{font-size:12px;color:var(--muted);}
+  .hero .val{font-size:15px;font-weight:600;margin-top:3px;}
+  .hero .big{font-size:28px;font-weight:700;color:var(--primary);}
+  .hero .big small{font-size:13px;font-weight:500;color:var(--muted);}
+
+  .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden;}
+  .tab{flex:1;text-align:center;padding:11px 0;font-size:14px;color:var(--muted);cursor:pointer;border:none;background:none;}
+  .tab.on{color:var(--primary);font-weight:600;background:var(--primary-soft);}
+
+  .section-title{font-size:14px;font-weight:600;color:var(--muted);margin:4px 0 10px;}
+
+  /* 任务卡片 */
+  .task{display:flex;gap:10px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line);}
+  .task:last-child{border-bottom:none;}
+  .task .check{
+    width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#fff;background:#fff;
+  }
+  .task.done .check{background:var(--green);border-color:var(--green);}
+  .task .main{flex:1;min-width:0;}
+  .task .subj{font-size:15px;font-weight:600;}
+  .task.done .subj{color:var(--muted);text-decoration:line-through;}
+  .task .desc{font-size:13px;color:var(--muted);margin-top:2px;word-break:break-all;}
+  .task .meta{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .task select,.task input[type=number]{
+    border:1px solid var(--line);border-radius:8px;font-size:13px;padding:4px 6px;background:#fff;color:var(--text);
+  }
+  .task select{max-width:92px;}
+  .task input[type=number]{width:58px;text-align:center;}
+  .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--amber-soft);color:var(--amber);}
+  .tag.carried{background:var(--red-soft);color:var(--red);}
+  .mini-btn{border:none;background:none;color:var(--muted);font-size:12px;padding:4px 6px;cursor:pointer;}
+  .mini-btn.del{color:var(--red);}
+  .mini-btn:active{opacity:.6;}
+
+  .btn{display:block;width:100%;padding:13px;border:none;border-radius:12px;font-size:15px;font-weight:600;background:var(--primary);color:#fff;cursor:pointer;}
+  .btn.ghost{background:var(--primary-soft);color:var(--primary);}
+  .btn.danger{background:var(--red-soft);color:var(--red);}
+  .btn:active{opacity:.85;}
+  .btn.big{
+    background:linear-gradient(135deg,#5b8aab,#3f6a87);box-shadow:0 6px 16px rgba(79,124,155,.32);
+    padding:15px;font-size:16px;letter-spacing:1px;border-radius:13px;
+  }
+  .btn.big:active{transform:translateY(1px);box-shadow:0 3px 8px rgba(79,124,155,.3);}
+
+  .grade-pick{display:flex;flex-wrap:wrap;gap:7px;}
+  .gp{
+    flex:1 0 calc(25% - 6px);padding:10px 0;border:1px solid var(--line);border-radius:10px;background:#fff;
+    color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .gp.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(79,124,155,.3);}
+  .gp.auto{font-size:12px;font-weight:500;}
+
+  .ov-grid{display:flex;gap:10px;text-align:center;}
+  .ov-grid > div{flex:1;}
+  .ov-grid .k{font-size:11px;color:var(--muted);}
+  .ov-grid .v{font-size:19px;font-weight:700;color:var(--primary);margin-top:2px;}
+  .ov-grid .v small{font-size:11px;font-weight:500;color:var(--muted);}
+  .ov-note{font-size:12px;color:var(--muted);margin-top:12px;padding-top:11px;border-top:1px solid var(--line);}
+
+  .grade-badge{
+    display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:8px;
+    background:var(--primary-soft);color:var(--primary);margin-left:6px;vertical-align:1px;
+  }
+  .grade-badge.fs{background:var(--green-soft);color:var(--green);}
+  .score-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+  .score-sub b{color:var(--text);font-weight:600;}
+
+  .field{margin-bottom:13px;}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;}
+  .field input,.field select{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:var(--text);appearance:none;
+  }
+  .field .hint{font-size:12px;color:var(--muted);margin-top:5px;}
+  .row2{display:flex;gap:10px;}
+  .row2 .field{flex:1;}
+
+  /* 成绩卡片 */
+  .score-card{padding:13px 0;border-bottom:1px solid var(--line);}
+  .score-card:last-child{border-bottom:none;}
+  .score-head{display:flex;align-items:center;justify-content:space-between;}
+  .score-head .n{font-size:16px;font-weight:600;}
+  .score-head .w{font-size:12px;color:var(--muted);}
+  .score-head .w b{color:var(--primary);font-size:14px;}
+  .score-body{display:flex;align-items:center;gap:10px;margin-top:8px;}
+  .bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden;}
+  .bar i{display:block;height:100%;background:var(--primary);border-radius:4px;}
+  .score-body .r{font-size:13px;color:var(--muted);white-space:nowrap;}
+  .hist{font-size:12px;color:var(--muted);margin-top:7px;}
+  .hist span{display:inline-block;background:var(--bg);padding:2px 8px;border-radius:8px;margin:2px 4px 0 0;}
+
+  /* 练习册 */
+  .book-card{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);}
+  .book-card:last-child{border-bottom:none;}
+  .book-card img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--bg);flex-shrink:0;}
+  .book-card .b{flex:1;min-width:0;}
+  .book-card .bn{font-size:15px;font-weight:600;}
+  .book-card .bc{font-size:13px;color:var(--muted);}
+  .thumb{width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--bg);display:block;}
+
+  .switch{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);}
+  .switch .lbl{font-size:15px;}
+  .switch .sub{font-size:12px;color:var(--muted);}
+  .switch input[type=checkbox]{width:46px;height:26px;position:relative;appearance:none;background:var(--line);border-radius:13px;cursor:pointer;transition:.2s;}
+  .switch input[type=checkbox]:checked{background:var(--primary);}
+  .switch input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .switch input[type=checkbox]:checked::after{left:23px;}
+
+  .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:100;}
+  .nav button{flex:1;padding:12px 0 9px;border:none;background:none;color:var(--muted);font-size:13px;cursor:pointer;text-align:center;}
+  .nav button.on{color:var(--primary);font-weight:600;}
+
+  .dm{position:fixed;left:100%;top:20%;z-index:9999;background:rgba(79,124,155,.95);color:#fff;padding:11px 18px;border-radius:22px;font-size:16px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.22);animation:dmMove 9s linear forwards;max-width:82vw;overflow:hidden;text-overflow:ellipsis;}
+  .dm.special{background:rgba(79,138,107,.95);}
+  @keyframes dmMove{from{transform:translateX(0);}to{transform:translateX(calc(-100vw - 100%));}}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="date" id="date"></div>
+    <div class="status" id="status">加载中…</div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="hero">
+        <div><div class="label">作业写完</div><div class="val" id="h-homework">--:--</div></div>
+        <div><div class="label">课外学习</div><div class="val big" id="h-dur">--<small>分钟</small></div></div>
+        <div><div class="label">结束时间</div><div class="val" id="h-end">--:--</div></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-v="plan">今日计划</button>
+      <button class="tab" data-v="scores">成绩</button>
+      <button class="tab" data-v="books">练习册</button>
+      <button class="tab" data-v="settings">设置</button>
+    </div>
+
+    <div id="view-plan">
+      <div class="card">
+        <div class="section-title" id="plan-title">今日任务</div>
+        <div id="task-list"></div>
+        <div id="task-empty" class="hidden" style="text-align:center;color:var(--muted);padding:22px 0;">暂无任务，先在「成绩」录入成绩，或点下方重新生成</div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn ghost" style="flex:1;" id="btn-add-task">添加任务</button>
+          <button class="btn ghost" style="flex:1;" id="btn-regen">重新生成</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-scores" class="hidden">
+      <div class="card">
+        <div class="section-title">综合成绩</div>
+        <div id="overview"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">录入成绩</div>
+        <div class="field">
+          <label>科目</label>
+          <select id="sc-subject"></select>
+        </div>
+        <div class="field">
+          <label>考试名称</label>
+          <input type="text" id="sc-exam" placeholder="如：高一上期中考试">
+        </div>
+        <div class="row2">
+          <div class="field"><label>得分</label><input type="number" id="sc-score" placeholder="得分" inputmode="decimal"></div>
+          <div class="field"><label>满分</label><input type="number" id="sc-full" inputmode="numeric"></div>
+        </div>
+        <div class="field">
+          <label>等第</label>
+          <div class="grade-pick" id="sc-grade">
+            <button type="button" class="gp auto on" data-g="">自动</button>
+            <button type="button" class="gp" data-g="A+">A+</button>
+            <button type="button" class="gp" data-g="A">A</button>
+            <button type="button" class="gp" data-g="A-">A-</button>
+            <button type="button" class="gp" data-g="B+">B+</button>
+            <button type="button" class="gp" data-g="B">B</button>
+            <button type="button" class="gp" data-g="B-">B-</button>
+            <button type="button" class="gp" data-g="C+">C+</button>
+            <button type="button" class="gp" data-g="C">C</button>
+            <button type="button" class="gp" data-g="C-">C-</button>
+            <button type="button" class="gp" data-g="D">D</button>
+            <button type="button" class="gp" data-g="E">E</button>
+          </div>
+          <div class="hint" id="grade-hint">填完得分后自动推荐等第，也可手动点选</div>
+        </div>
+        <button class="btn big" id="btn-save-score">保存成绩</button>
+      </div>
+      <div class="card">
+        <div class="section-title">各科情况</div>
+        <div id="score-list"></div>
+      </div>
+    </div>
+
+    <div id="view-books" class="hidden">
+      <div class="card">
+        <div class="section-title">添加练习册</div>
+        <div class="field">
+          <label>科目</label>
+          <select id="bk-subject"></select>
+        </div>
+        <div class="field">
+          <label>书名</label>
+          <input type="text" id="bk-name" placeholder="如：五年高考三年模拟">
+        </div>
+        <div class="field">
+          <label>当前章节 / 进度</label>
+          <input type="text" id="bk-chapter" placeholder="如：第三章 函数">
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="btn ghost" style="flex:1;" id="btn-pick-photo">拍照 / 选图</button>
+          <img class="thumb hidden" id="bk-preview" alt="">
+          <input type="file" id="bk-photo" accept="image/*" capture="environment" class="hidden">
+        </div>
+        <button class="btn" style="margin-top:12px;" id="btn-save-book">保存练习册</button>
+      </div>
+      <div class="card">
+        <div class="section-title">我的练习册</div>
+        <div id="book-list"></div>
+        <div id="book-empty" style="text-align:center;color:var(--muted);padding:16px 0;">还没有练习册，添加后任务会自动带上对应内容</div>
+      </div>
+    </div>
+
+    <div id="view-settings" class="hidden">
+      <div class="card">
+        <div class="section-title">时间安排</div>
+        <div class="row2">
+          <div class="field"><label>作业写完时间</label><input type="time" id="s-homework"></div>
+          <div class="field"><label>课外学习开始</label><input type="time" id="s-start"></div>
+        </div>
+        <div class="field"><label>课外学习结束</label><input type="time" id="s-end"></div>
+        <div class="hint" style="font-size:12px;color:var(--muted);">默认：校内作业 20:30 写完，20:45 开始课外学习，22:00 结束。</div>
+      </div>
+      <div class="card">
+        <div class="switch">
+          <div><div class="lbl">弹幕提醒</div><div class="sub">到时间点在屏幕上飘出弹幕并提示音</div></div>
+          <input type="checkbox" id="s-sound" checked>
+        </div>
+        <button class="btn ghost" style="margin-top:14px;" id="btn-test-dm">测试弹幕</button>
+        <button class="btn danger" style="margin-top:10px;" id="btn-reset">恢复默认设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="on" data-v="plan">计划</button>
+    <button data-v="scores">成绩</button>
+    <button data-v="books">练习册</button>
+    <button data-v="settings">设置</button>
+  </div>
+
+<script>
+(function(){
+  var DEFAULTS = {
+    homeworkEnd:'20:30',
+    studyStart:'20:45',
+    studyEnd:'22:00',
+    sound:true,
+    subjects:['语文','数学','英语','物理','化学','生物'],
+    scores:{},
+    workbooks:{},
+    tasks:{},
+    date:'',
+    reminded:{}
+  };
+  var KEY='study-plan-v2';
+  var state = load();
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var d = JSON.parse(raw);
+        for(var k in DEFAULTS){ if(d[k]===undefined) d[k]=DEFAULTS[k]; }
+        return d;
+      }
+    }catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULTS));
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+  function toMin(s){ var p=s.split(':'); return parseInt(p[0],10)*60 + parseInt(p[1],10); }
+  function fmt(m){ var h=Math.floor(m/60), mm=m%60; return pad(h)+':'+pad(mm); }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function prevDateStr(){ var d=new Date(); d.setDate(d.getDate()-1); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function curMin(){ var d=new Date(); return d.getHours()*60 + d.getMinutes(); }
+  function weekday(){
+    var wd=['日','一','二','三','四','五','六'], d=new Date();
+    return (d.getMonth()+1)+'月'+d.getDate()+'日 · 星期'+wd[d.getDay()];
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  // ===== 成绩与权重 =====
+  // 新高考 3+1+2：语数英 150 分原始分，首选科目（物理）100 分原始分，
+  // 再选科目（化学、生物）100 分原始分按等级赋分，赋分区间 100~30
+  var SUBJECT_FULL = {'语文':150,'数学':150,'英语':150,'物理':100,'化学':100,'生物':100};
+  var FUFEN_SUBJECTS = {'化学':1,'生物':1};
+
+  // 等第分档：按得分率划分，并给出对应等级的赋分参考值。
+  // 官方五等级区间为 A 100~86、B 85~71、C 70~56、D 55~41、E 40~30，
+  // 这里把 A/B/C 各细分为 +、标准、- 三档，赋分取该档中值。
+  var GRADES = [
+    {name:'A+', min:0.95, fufen:98, val:1.00},
+    {name:'A',  min:0.90, fufen:93, val:0.95},
+    {name:'A-', min:0.85, fufen:88, val:0.90},
+    {name:'B+', min:0.79, fufen:83, val:0.83},
+    {name:'B',  min:0.73, fufen:78, val:0.77},
+    {name:'B-', min:0.66, fufen:73, val:0.71},
+    {name:'C+', min:0.59, fufen:68, val:0.63},
+    {name:'C',  min:0.52, fufen:63, val:0.57},
+    {name:'C-', min:0.45, fufen:58, val:0.50},
+    {name:'D',  min:0.33, fufen:50, val:0.38},
+    {name:'E',  min:0.00, fufen:35, val:0.15}
+  ];
+  function gradeInfo(name){
+    for(var i=0;i<GRADES.length;i++) if(GRADES[i].name===name) return GRADES[i];
+    return null;
+  }
+
+  function lastScore(subject){
+    var arr = state.scores[subject]||[];
+    return arr.length ? arr[arr.length-1] : null;
+  }
+  function fullOf(subject){ return SUBJECT_FULL[subject] || 100; }
+  function rateOf(s){
+    if(!s || !s.full) return null;
+    return Math.max(0, Math.min(1, s.score/s.full));
+  }
+  // 等第：手动指定优先，否则按得分率自动分档
+  function gradeOf(s){
+    if(!s) return null;
+    if(s.grade && gradeInfo(s.grade)) return s.grade;
+    var r = rateOf(s);
+    if(r===null) return null;
+    for(var i=0;i<GRADES.length;i++) if(r >= GRADES[i].min) return GRADES[i].name;
+    return 'E';
+  }
+  // 等级赋分估算：取所属等第的赋分参考值
+  function estimateFufen(s){
+    var g = gradeOf(s);
+    var gi = g ? gradeInfo(g) : null;
+    return gi ? gi.fufen : null;
+  }
+
+  // 单科掌握度 0~1：得分率 65% + 等第 35%
+  function masteryOf(subject){
+    var s = lastScore(subject);
+    var r = rateOf(s);
+    if(r===null) return null;
+    var gi = gradeInfo(gradeOf(s));
+    if(!gi) return r;
+    return r*0.65 + gi.val*0.35;
+  }
+  function ratioOf(subject){ return masteryOf(subject); }
+
+  function subjectWeights(){
+    var subs = state.subjects, raw={}, sum=0, w={};
+    subs.forEach(function(s){
+      var m = masteryOf(s);
+      var mm = m===null ? 0.7 : m;
+      raw[s] = 1 + (1-mm)*3;
+      sum += raw[s];
+    });
+    subs.forEach(function(s){ w[s] = raw[s]/sum; });
+    return w;
+  }
+  // 高考折算总分（语数英150 + 物理100 + 化学100 + 生物100 = 750）
+  function estimatedTotal(){
+    var total = 0, covered = 0;
+    state.subjects.forEach(function(sub){
+      var s = lastScore(sub);
+      var r = rateOf(s);
+      if(r===null) return;
+      var f = fullOf(sub);
+      if(FUFEN_SUBJECTS[sub]){
+        var fs = estimateFufen(s);
+        total += (fs===null ? Math.round(r*f) : fs);
+      } else {
+        total += Math.round(r*f);
+      }
+      covered += f;
+    });
+    return {total:total, covered:covered};
+  }
+
+  // ===== 任务生成 =====
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function makeTask(subject, minutes, carried){
+    var wb = (state.workbooks[subject]||[])[0];
+    var content = wb ? (wb.name + (wb.chapter?' · '+wb.chapter:'')) : '';
+    return { id:uid(), subject:subject, content:content, minutes:minutes, done:false, carried:!!carried };
+  }
+  function generateTasks(today){
+    var T = toMin(state.studyEnd) - toMin(state.studyStart);
+    var y = prevDateStr();
+    var carried = (state.tasks[y]||[]).filter(function(t){ return !t.done; });
+    carried.forEach(function(t){ t.carried=true; t.done=false; });
+    var carriedMin = carried.reduce(function(a,t){ return a+t.minutes; }, 0);
+    var remaining = Math.max(0, T - carriedMin);
+
+    var weights = subjectWeights();
+    var subs = state.subjects.slice().sort(function(a,b){
+      var ra=ratioOf(a), rb=ratioOf(b);
+      ra = ra===null?0.7:ra; rb = rb===null?0.7:rb;
+      return ra - rb;
+    });
+    var top3 = subs.slice(0,3);
+    var wsum = 0; top3.forEach(function(s){ wsum += weights[s]; });
+
+    var newTasks = [];
+    if(remaining >= 15 && wsum > 0){
+      var assigned = 0;
+      top3.forEach(function(s, i){
+        var mins;
+        if(i === top3.length-1){
+          mins = remaining - assigned;
+        } else {
+          mins = Math.round(remaining * weights[s]/wsum / 5) * 5;
+          assigned += mins;
+        }
+        if(mins < 10) mins = 10;
+        newTasks.push(makeTask(s, mins, false));
+      });
+    }
+    state.tasks[today] = carried.concat(newTasks);
+    save();
+    scheduleLocalNotifications();
+  }
+
+  function currentTasks(){ return state.tasks[todayStr()] || []; }
+  function findTask(id){
+    var arr = currentTasks();
+    for(var i=0;i<arr.length;i++) if(arr[i].id===id) return arr[i];
+    return null;
+  }
+  function taskSchedule(){
+    var t = toMin(state.studyStart);
+    return currentTasks().map(function(task){
+      var s=t, e=t+task.minutes; t=e;
+      return {start:s, end:e, task:task};
+    });
+  }
+
+  // ===== 渲染 =====
+  function renderHero(){
+    document.getElementById('h-homework').textContent = state.homeworkEnd;
+    document.getElementById('h-end').textContent = state.studyEnd;
+    var dur = toMin(state.studyEnd)-toMin(state.studyStart);
+    document.getElementById('h-dur').innerHTML = (dur>0?dur:'--')+'<small>分钟</small>';
+  }
+
+  function subjectOptions(selId, selected){
+    var el = document.getElementById(selId);
+    var html='';
+    state.subjects.forEach(function(s){
+      html += '<option value="'+esc(s)+'"'+(s===selected?' selected':'')+'>'+esc(s)+'</option>';
+    });
+    el.innerHTML = html;
+  }
+
+  function renderTasks(){
+    var tasks = currentTasks();
+    var el = document.getElementById('task-list');
+    var empty = document.getElementById('task-empty');
+    el.innerHTML='';
+    if(!tasks.length){ empty.classList.remove('hidden'); document.getElementById('plan-title').textContent='今日任务'; return; }
+    empty.classList.add('hidden');
+    var done = tasks.filter(function(t){return t.done;}).length;
+    document.getElementById('plan-title').textContent = '今日任务（'+done+'/'+tasks.length+' 完成）';
+    var subjOpts = state.subjects.map(function(s){return '<option value="'+esc(s)+'"'+(s?'':'')+'>'+esc(s)+'</option>';}).join('');
+
+    tasks.forEach(function(t, idx){
+      var div = document.createElement('div');
+      div.className = 'task'+(t.done?' done':'');
+      var subjSel = '<select class="task-subject" data-id="'+t.id+'">'+
+        state.subjects.map(function(s){ return '<option value="'+esc(s)+'"'+(s===t.subject?' selected':'')+'>'+esc(s)+'</option>'; }).join('')+
+        '</select>';
+      div.innerHTML =
+        '<div class="check" data-id="'+t.id+'" data-act="toggle">'+(t.done?'✓':'')+'</div>'+
+        '<div class="main">'+
+          '<div class="subj">'+esc(t.subject)+(t.carried?' <span class="tag carried">昨日未完成</span>':'')+'</div>'+
+          (t.content? '<div class="desc">'+esc(t.content)+'</div>':'<div class="desc">自主安排 · 巩固练习</div>')+
+          '<div class="meta">'+subjSel+
+            '<input type="number" min="5" step="5" class="task-minutes" data-id="'+t.id+'" value="'+t.minutes+'"> 分钟'+
+            '<button class="mini-btn" data-id="'+t.id+'" data-act="up">上移</button>'+
+            '<button class="mini-btn" data-id="'+t.id+'" data-act="down">下移</button>'+
+            '<button class="mini-btn del" data-id="'+t.id+'" data-act="del">删除</button>'+
+          '</div>'+
+        '</div>';
+      el.appendChild(div);
+    });
+    scheduleLocalNotifications();
+  }
+
+  function renderScores(){
+    renderOverview();
+    var el = document.getElementById('score-list');
+    el.innerHTML='';
+    var weights = subjectWeights();
+    state.subjects.forEach(function(s){
+      var last = lastScore(s);
+      var m = masteryOf(s);
+      var pct = m===null ? null : Math.round(m*100);
+      var card = document.createElement('div');
+      card.className='score-card';
+
+      var subLine = '';
+      if(last){
+        var g = gradeOf(last);
+        var gi = gradeInfo(g);
+        var bits = [];
+        bits.push('最近 '+esc(last.exam||'考试')+' <b>'+last.score+'</b>/'+last.full+'（得分率 '+Math.round(rateOf(last)*100)+'%）');
+        var gb = g ? '<span class="grade-badge'+(gi && gi.val>=0.83?' fs':'')+'">'+g+' 等</span>' : '';
+        if(FUFEN_SUBJECTS[s]){
+          var fs = estimateFufen(last);
+          if(fs!==null) gb += '<span class="grade-badge">赋分约 '+fs+'</span>';
+        }
+        subLine = '<div class="score-sub">'+bits.join(' · ')+gb+'</div>';
+      }
+
+      var histHtml='';
+      (state.scores[s]||[]).forEach(function(sc){
+        histHtml += '<span>'+esc(sc.exam||'考试')+' '+sc.score+'/'+sc.full+'</span>';
+      });
+
+      card.innerHTML =
+        '<div class="score-head"><div class="n">'+esc(s)+'</div><div class="w">占比 <b>'+Math.round(weights[s]*100)+'%</b></div></div>'+
+        '<div class="score-body"><div class="bar"><i style="width:'+(pct===null?0:pct)+'%"></i></div><div class="r">'+(pct===null?'未录入':'掌握 '+pct+'%')+'</div></div>'+
+        (subLine || '<div class="score-sub">暂无成绩</div>')+
+        (histHtml?'<div class="hist">'+histHtml+'</div>':'');
+      el.appendChild(card);
+    });
+    var sel = document.getElementById('sc-subject');
+    var keep = sel.value;
+    subjectOptions('sc-subject', keep || state.subjects[0]);
+    syncFull();
+  }
+
+  function renderOverview(){
+    var el = document.getElementById('overview');
+    var est = estimatedTotal();
+    var ms = [], weakest = null, weakM = 2;
+    state.subjects.forEach(function(s){
+      var m = masteryOf(s);
+      if(m===null) return;
+      ms.push(m);
+      if(m < weakM){ weakM = m; weakest = s; }
+    });
+    var avg = ms.length ? Math.round(ms.reduce(function(a,b){return a+b;},0)/ms.length*100) : null;
+
+    var totalTxt = est.covered>0 ? est.total+'<small> / '+est.covered+'</small>' : '--';
+    var html = '<div class="ov-grid">'+
+      '<div><div class="k">预估总分</div><div class="v">'+totalTxt+'</div></div>'+
+      '<div><div class="k">综合掌握度</div><div class="v">'+(avg===null?'--':avg+'<small>%</small>')+'</div></div>'+
+      '<div><div class="k">最需加强</div><div class="v" style="font-size:16px;">'+(weakest||'--')+'</div></div>'+
+      '</div>';
+    if(avg===null){
+      html += '<div class="ov-note">还没录入成绩。录一次后就会自动算出各科比重，并安排每日任务。</div>';
+    } else {
+      html += '<div class="ov-note">掌握度越低的科目，每天分到的时间越多。语数英按 150 分、物理 100 分原始分；化学、生物按等第换算赋分（A+≈98 到 E≈35）。</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function renderBooks(){
+    var el = document.getElementById('book-list');
+    var empty = document.getElementById('book-empty');
+    el.innerHTML='';
+    var has=false;
+    state.subjects.forEach(function(s){
+      var books = state.workbooks[s]||[];
+      books.forEach(function(b, i){
+        has=true;
+        var div=document.createElement('div');
+        div.className='book-card';
+        div.innerHTML = (b.photo?'<img src="'+b.photo+'" alt="">':'<img src="icon.png" alt="">')+
+          '<div class="b"><div class="bn">'+esc(b.name)+'</div><div class="bc">'+esc(s)+(b.chapter?' · '+esc(b.chapter):'')+'</div></div>'+
+          '<button class="mini-btn del" data-subject="'+esc(s)+'" data-idx="'+i+'">删除</button>';
+        el.appendChild(div);
+      });
+    });
+    empty.classList.toggle('hidden', has);
+    subjectOptions('bk-subject', state.subjects[0]);
+  }
+
+  function renderStatus(){
+    var m = curMin();
+    var s = toMin(state.studyStart), e = toMin(state.studyEnd);
+    var txt;
+    if(m < 7*60+40) txt = '未到上学时间';
+    else if(m < 19*60) txt = '在校中';
+    else if(m < toMin(state.homeworkEnd)) txt = '写校内作业中';
+    else if(m < s) txt = '休息中 · 即将开始课外学习';
+    else if(m >= s && m < e){
+      var sch = taskSchedule();
+      for(var i=0;i<sch.length;i++){
+        if(m>=sch[i].start && m<sch[i].end){
+          txt = '课外学习 · '+sch[i].task.subject + (sch[i].task.content?'（'+sch[i].task.content+'）':'');
+          break;
+        }
+      }
+      if(!txt) txt = '课外学习时间';
+    }
+    else txt = '今日学习结束，休息吧';
+    document.getElementById('status').textContent = txt;
+  }
+
+  // ===== 弹幕与提示音 =====
+  function fireDanmaku(text, special){
+    var el = document.createElement('div');
+    el.className = 'dm'+(special?' special':'');
+    el.textContent = text;
+    el.style.top = (8 + Math.random()*68) + '%';
+    document.body.appendChild(el);
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 9500);
+  }
+  function testDanmaku(){ fireDanmaku('这是一条测试弹幕，到点会这样提醒你'); }
+
+  var audioCtx=null;
+  function beep(){
+    if(!state.sound) return;
+    try{
+      var AC = window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      audioCtx = audioCtx || new AC();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.type='sine'; o.frequency.value=880;
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+0.5);
+      o.start(); o.stop(audioCtx.currentTime+0.5);
+    }catch(e){}
+  }
+  document.addEventListener('click', function(){
+    if(audioCtx && audioCtx.state==='suspended'){ try{audioCtx.resume();}catch(e){} }
+  });
+
+  function reminderPoints(){
+    var pts=[];
+    var s = toMin(state.studyStart);
+    pts.push({t:s, text:'校内作业写完了，开始今晚的课外学习吧', special:true});
+    taskSchedule().forEach(function(sch){
+      var t = sch.task;
+      if(t.done) return;
+      var tip = t.carried ? '（昨日未完成）' : '';
+      pts.push({t:sch.start, text:'开始学习「'+t.subject+'」'+tip+'，'+t.minutes+' 分钟'});
+    });
+    var e = toMin(state.studyEnd);
+    pts.push({t:e, text:'今日学习任务结束，辛苦了', special:true});
+    return pts;
+  }
+
+  function isNativeApp(){
+    try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+    catch(e){ return false; }
+  }
+
+  // 原生 App：用系统本地通知做锁屏/后台提醒（PWA 下走弹幕，无后台能力）
+  function scheduleLocalNotifications(){
+    if(!isNativeApp()) return;
+    var LN;
+    try { LN = window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications; } catch(e){ return; }
+    if(!LN) return;
+    try { LN.requestPermissions(); } catch(e){}
+    var pts = reminderPoints();
+    var now = new Date();
+    var notifs = [], id = 1;
+    pts.forEach(function(p){
+      var d = new Date();
+      d.setHours(Math.floor(p.t/60), p.t%60, 0, 0);
+      if(d <= now) return;
+      notifs.push({ id: id++, title: '学习提醒', body: p.text, schedule: { at: d } });
+    });
+    try {
+      LN.getPending().then(function(res){
+        var ids = ((res && res.notifications) || []).map(function(n){ return { id: n.id }; });
+        if(ids.length) LN.cancel({ notifications: ids });
+        if(notifs.length) LN.schedule({ notifications: notifs });
+      }).catch(function(){
+        if(notifs.length) LN.schedule({ notifications: notifs });
+      });
+    } catch(e){
+      try { if(notifs.length) LN.schedule({ notifications: notifs }); } catch(e2){}
+    }
+  }
+
+  function tick(){
+    var now = new Date();
+    var today = todayStr();
+    if(state.date !== today){
+      state.date = today;
+      state.reminded = {};
+      if(!state.tasks[today]) generateTasks(today);
+      else scheduleLocalNotifications();
+      save();
+    }
+    renderStatus();
+    var min = curMin();
+    var pts = reminderPoints();
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i];
+      var key = p.t+':'+p.text;
+      if(min>=p.t && !state.reminded[key]){
+        state.reminded[key]=true; save();
+        fireDanmaku(p.text, p.special);
+        beep();
+      }
+    }
+  }
+
+  // ===== 交互 =====
+  function switchView(v){
+    var views = {plan:'view-plan', scores:'view-scores', books:'view-books', settings:'view-settings'};
+    Object.keys(views).forEach(function(k){
+      document.getElementById(views[k]).classList.toggle('hidden', k!==v);
+    });
+    var tabs = document.querySelectorAll('.tabs .tab');
+    for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-v')===v);
+    var navs = document.querySelectorAll('.nav button');
+    for(var j=0;j<navs.length;j++) navs[j].classList.toggle('on', navs[j].getAttribute('data-v')===v);
+  }
+  var clickTabs = document.querySelectorAll('.tabs .tab, .nav button');
+  for(var i=0;i<clickTabs.length;i++){
+    clickTabs[i].addEventListener('click', function(){ switchView(this.getAttribute('data-v')); });
+  }
+
+  // 任务操作（事件委托）
+  document.getElementById('task-list').addEventListener('click', function(e){
+    var tgt = e.target.closest('[data-act]');
+    if(!tgt) return;
+    var id = tgt.getAttribute('data-id');
+    var act = tgt.getAttribute('data-act');
+    var tasks = currentTasks();
+    var idx = -1;
+    for(var i=0;i<tasks.length;i++) if(tasks[i].id===id) idx=i;
+    if(idx<0) return;
+    if(act==='toggle'){ tasks[idx].done = !tasks[idx].done; save(); renderTasks(); }
+    else if(act==='del'){ tasks.splice(idx,1); save(); renderTasks(); }
+    else if(act==='up' && idx>0){ var t=tasks[idx]; tasks[idx]=tasks[idx-1]; tasks[idx-1]=t; save(); renderTasks(); }
+    else if(act==='down' && idx<tasks.length-1){ var t2=tasks[idx]; tasks[idx]=tasks[idx+1]; tasks[idx+1]=t2; save(); renderTasks(); }
+  });
+  document.getElementById('task-list').addEventListener('change', function(e){
+    var id = e.target.getAttribute('data-id');
+    var task = findTask(id);
+    if(!task) return;
+    if(e.target.classList.contains('task-subject')){ task.subject = e.target.value; save(); renderTasks(); }
+    if(e.target.classList.contains('task-minutes')){ task.minutes = Math.max(5, parseInt(e.target.value)||15); save(); renderTasks(); }
+  });
+
+  function addTask(){
+    var tasks = currentTasks();
+    var s = state.subjects[0] || '自习';
+    tasks.push(makeTask(s, 20, false));
+    save(); renderTasks();
+  }
+  function regenerate(){
+    if(!confirm('重新生成会覆盖当前手动调整，确定吗？')) return;
+    generateTasks(todayStr());
+    renderTasks();
+    fireDanmaku('今日任务已重新规划');
+  }
+
+  var scGrade = '';
+
+  function syncFull(){
+    var sel = document.getElementById('sc-subject');
+    if(!sel || !sel.value) return;
+    document.getElementById('sc-full').value = fullOf(sel.value);
+  }
+
+  function formSnapshot(){
+    var score = parseFloat(document.getElementById('sc-score').value);
+    var full = parseFloat(document.getElementById('sc-full').value) || fullOf(document.getElementById('sc-subject').value);
+    return {
+      score: isNaN(score)?0:score,
+      full: full,
+      grade: scGrade || ''
+    };
+  }
+
+  function updateGradeHint(){
+    var snap = formSnapshot();
+    var hint = document.getElementById('grade-hint');
+    var r = rateOf(snap);
+    if(r===null){
+      hint.textContent = '填完得分后自动推荐等第，也可手动点选';
+      return;
+    }
+    var g = gradeOf(snap);
+    var txt = '得分率 '+Math.round(r*100)+'%，推荐 '+g+' 等';
+    if(FUFEN_SUBJECTS[document.getElementById('sc-subject').value]){
+      var fs = estimateFufen(snap);
+      if(fs!==null) txt += '，赋分约 '+fs+' 分';
+    }
+    hint.textContent = txt;
+  }
+
+  document.getElementById('sc-subject').addEventListener('change', function(){ syncFull(); updateGradeHint(); });
+  ['sc-score','sc-full'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', updateGradeHint);
+  });
+
+  document.getElementById('sc-grade').addEventListener('click', function(e){
+    var b = e.target.closest('.gp');
+    if(!b) return;
+    scGrade = b.getAttribute('data-g');
+    var all = this.querySelectorAll('.gp');
+    for(var i=0;i<all.length;i++) all[i].classList.toggle('on', all[i]===b);
+    updateGradeHint();
+  });
+
+  function addScore(){
+    var subject = document.getElementById('sc-subject').value;
+    var exam = document.getElementById('sc-exam').value.trim() || '考试';
+    var snap = formSnapshot();
+    if(!snap.score){ alert('请填写得分'); return; }
+    if(snap.score > snap.full){
+      if(!confirm('得分比满分还高，确定要保存吗？')) return;
+    }
+    var entry = {
+      exam: exam, score: snap.score, full: snap.full,
+      grade: scGrade || '', date: todayStr()
+    };
+    if(!state.scores[subject]) state.scores[subject]=[];
+    state.scores[subject].push(entry);
+
+    document.getElementById('sc-exam').value='';
+    document.getElementById('sc-score').value='';
+    scGrade = '';
+    var all = document.querySelectorAll('#sc-grade .gp');
+    for(var i=0;i<all.length;i++) all[i].classList.toggle('on', all[i].getAttribute('data-g')==='');
+    syncFull(); updateGradeHint();
+
+    save(); renderScores();
+    generateTasks(todayStr());
+    renderTasks();
+    fireDanmaku('已记录「'+subject+'」'+snap.score+' 分，学习计划已重新安排');
+  }
+
+  // 练习册
+  var bkPhotoData = null;
+  document.getElementById('bk-photo').addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    compressImage(file, function(data){
+      bkPhotoData = data;
+      var img = document.getElementById('bk-preview');
+      img.src = data; img.classList.remove('hidden');
+    });
+  });
+  function compressImage(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = new Image();
+      img.onload = function(){
+        var max = 500;
+        var scale = Math.min(1, max/Math.max(img.width, img.height));
+        var w = Math.round(img.width*scale), h = Math.round(img.height*scale);
+        var c = document.createElement('canvas'); c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        cb(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  function addWorkbook(){
+    var subject = document.getElementById('bk-subject').value;
+    var name = document.getElementById('bk-name').value.trim();
+    if(!name){ alert('请填写书名'); return; }
+    var chapter = document.getElementById('bk-chapter').value.trim();
+    if(!state.workbooks[subject]) state.workbooks[subject]=[];
+    state.workbooks[subject].push({name:name, chapter:chapter, photo:bkPhotoData||''});
+    document.getElementById('bk-name').value='';
+    document.getElementById('bk-chapter').value='';
+    document.getElementById('bk-preview').classList.add('hidden');
+    bkPhotoData = null;
+    document.getElementById('bk-photo').value='';
+    save(); renderBooks();
+    fireDanmaku('已添加「'+subject+'」练习册：'+name);
+  }
+  document.getElementById('book-list').addEventListener('click', function(e){
+    if(e.target.classList.contains('del')){
+      var subject = e.target.getAttribute('data-subject');
+      var idx = parseInt(e.target.getAttribute('data-idx'),10);
+      state.workbooks[subject].splice(idx,1);
+      save(); renderBooks();
+    }
+  });
+
+  // 设置
+  function bindSetting(id, key, transform){
+    var el = document.getElementById(id);
+    el.addEventListener('change', function(){
+      state[key] = transform ? transform(el.value) : el.value;
+      save(); renderHero();
+    });
+  }
+  function fillSettings(){
+    document.getElementById('s-homework').value = state.homeworkEnd;
+    document.getElementById('s-start').value = state.studyStart;
+    document.getElementById('s-end').value = state.studyEnd;
+    document.getElementById('s-sound').checked = !!state.sound;
+  }
+  bindSetting('s-homework','homeworkEnd');
+  bindSetting('s-start','studyStart');
+  bindSetting('s-end','studyEnd');
+  document.getElementById('s-sound').addEventListener('change', function(){ state.sound=this.checked; save(); });
+
+  function resetAll(){
+    if(!confirm('确定恢复默认设置吗？成绩、练习册、任务都会被清空。')) return;
+    state = JSON.parse(JSON.stringify(DEFAULTS));
+    save(); fillSettings(); renderHero(); renderScores(); renderBooks(); renderTasks(); renderStatus();
+  }
+
+  // 按钮绑定
+  document.getElementById('btn-add-task').addEventListener('click', addTask);
+  document.getElementById('btn-regen').addEventListener('click', regenerate);
+  document.getElementById('btn-save-score').addEventListener('click', addScore);
+  document.getElementById('btn-pick-photo').addEventListener('click', function(){
+    document.getElementById('bk-photo').click();
+  });
+  document.getElementById('btn-save-book').addEventListener('click', addWorkbook);
+  document.getElementById('btn-test-dm').addEventListener('click', testDanmaku);
+  document.getElementById('btn-reset').addEventListener('click', resetAll);
+
+  // 初始化
+  document.getElementById('date').textContent = weekday();
+  fillSettings();
+  renderHero();
+  renderScores();
+  renderBooks();
+  updateGradeHint();
+  if(!state.tasks[todayStr()]) generateTasks(todayStr());
+  renderTasks();
+  renderStatus();
+  setInterval(tick, 1000);
+
+  // 离线支持：注册 Service Worker，添加到主屏幕后断网也能用
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
