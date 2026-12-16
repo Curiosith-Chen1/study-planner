@@ -16,14 +16,24 @@ workflows:
       - name: Install CocoaPods
         script: |
           cd ios/App
-          pod install
+          pod install || echo "POD_INSTALL_FAILED"
       - name: Build unsigned
         script: |
+          set -e
           cd ios/App
+          echo "=== workspace check ==="
+          ls -la | grep -E "xcworkspace|xcodeproj" || true
+          echo "=== xcodebuild ==="
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-          cd build/Build/Products/Release-iphoneos
-          mkdir Payload
-          cp -r App.app Payload/
+          echo "=== find .app ==="
+          find build -name "*.app" -type d
+          echo "=== package ==="
+          APP_PATH=$(find build/Build/Products -name "*.app" -type d | head -n 1)
+          echo "APP_PATH=$APP_PATH"
+          if [ -z "$APP_PATH" ]; then echo "NO_APP_FOUND"; exit 1; fi
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
           zip -r StudyPlanner-unsigned.ipa Payload
+          ls -la StudyPlanner-unsigned.ipa
     artifacts:
       - ios/App/StudyPlanner-unsigned.ipa
