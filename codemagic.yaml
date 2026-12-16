@@ -16,6 +16,10 @@ workflows:
       - name: Install CocoaPods
         script: |
           cd ios/App
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'/IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'/g" Podfile
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/g" Podfile
+          echo "=== Podfile deployment target check ==="
+          grep -n "IPHONEOS_DEPLOYMENT_TARGET\|platform :ios" Podfile || true
           pod install || echo "POD_INSTALL_FAILED"
       - name: Build unsigned
         script: |
