@@ -1,12 +1,12 @@
 {
   "name": "study-planner",
   "version": "1.0.0",
-  "description": "每日学习规划 - iOS 原生壳（Capacitor）",
+  "description": "每日学习规划 - iOS 原生壳（Capacitor 9）",
   "private": true,
   "dependencies": {
-    "@capacitor/core": "^6.2.0",
-    "@capacitor/cli": "^6.2.0",
-    "@capacitor/ios": "^6.2.0"
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/ios": "^9.0.0"
   },
   "scripts": {
     "build": "cap sync ios"
