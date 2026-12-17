@@ -13,21 +13,16 @@ workflows:
         script: npx cap add ios
       - name: Sync web assets
         script: npx cap sync ios
-      - name: Install CocoaPods
-        script: |
-          cd ios/App
-          sed -i '' "s/13\.0/16.0/g; s/15\.0/16.0/g" Podfile
-          echo "=== Podfile deployment target check ==="
-          grep -n "IPHONEOS_DEPLOYMENT_TARGET\|platform :ios" Podfile || true
-          pod install || echo "POD_INSTALL_FAILED"
       - name: Build unsigned
         script: |
           set -e
           cd ios/App
-          echo "=== workspace check ==="
-          ls -la | grep -E "xcworkspace|xcodeproj" || true
+          echo "=== project check ==="
+          ls -la | grep -E "xcodeproj|xcworkspace" || true
+          echo "=== resolve SPM packages ==="
+          xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App || true
           echo "=== xcodebuild ==="
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build IPHONEOS_DEPLOYMENT_TARGET=16.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath build IPHONEOS_DEPLOYMENT_TARGET=16.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           echo "=== find .app ==="
           find build -name "*.app" -type d
           echo "=== package ==="
