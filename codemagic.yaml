@@ -16,7 +16,7 @@ workflows:
       - name: Install CocoaPods
         script: |
           cd ios/App
-          sed -i '' "s/13\.0/15.0/g" Podfile
+          sed -i '' "s/13\.0/16.0/g; s/15\.0/16.0/g" Podfile
           echo "=== Podfile deployment target check ==="
           grep -n "IPHONEOS_DEPLOYMENT_TARGET\|platform :ios" Podfile || true
           pod install || echo "POD_INSTALL_FAILED"
@@ -27,7 +27,7 @@ workflows:
           echo "=== workspace check ==="
           ls -la | grep -E "xcworkspace|xcodeproj" || true
           echo "=== xcodebuild ==="
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build IPHONEOS_DEPLOYMENT_TARGET=15.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build IPHONEOS_DEPLOYMENT_TARGET=16.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           echo "=== find .app ==="
           find build -name "*.app" -type d
           echo "=== package ==="
